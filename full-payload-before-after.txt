@@ -1,0 +1,159 @@
+Full request payloads, captured on device (Pixel_9 AVD, API 37) on 2026-12-04 with temporary builds that log the
+request body in parts (never committed). Prompt: "Using ChatApp, send Alice Smith the message: See you at 10.",
+model gemini-3.6-flash, progressive tool disclosure ON. Tool declarations are shown by name; one deferred
+declaration is printed in full at the end.
+====================================================================================================
+BEFORE (bb9b81f = PR #108 head): discovery tools
+requests in the flow: 5; request sizes (chars): [3678, 5981, 5653, 5584, 5428]
+-- user turn (request 1):
+{
+  "model": "gemini-3.6-flash",
+  "service_tier": "priority",
+  "generation_config": {
+    "tool_choice": "validated"
+  },
+  "system_instruction": "You are an AI assistant running on Android. Today's date is … (unchanged)",
+  "input": "Using ChatApp, send Alice Smith the message: See you at 10.",
+  "tools": [
+    "<function getCurrentLocation>",
+    "<function geocodeAddress>",
+    "<function generateImage>",
+    "<function expand_tool_description>",
+    "<function expand_function_declarations>"
+  ]
+}
+-- tool-result turn (request 2):
+{
+  "model": "gemini-3.6-flash",
+  "service_tier": "priority",
+  "generation_config": {
+    "tool_choice": "validated"
+  },
+  "system_instruction": "You are an AI assistant running on Android. Today's date is … (unchanged)",
+  "input": [
+    {
+      "type": "function_result",
+      "name": "expand_tool_description",
+      "call_id": "call_1735271191591628810",
+      "result": "{\"package_name\":\"com.example.chatapp\",\"app_name\":\"ChatApp\",\"instructions\":\"Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls. Operational Patterns:   - Always call 'searchContacts' first to resolve contact or group names to an 'endpo… (2072 chars)"
+    }
+  ],
+  "tools": [
+    "<function getCurrentLocation>",
+    "<function geocodeAddress>",
+    "<function generateImage>",
+    "<function expand_tool_description>",
+    "<function expand_function_declarations>"
+  ],
+  "previous_interaction_id": "v1_ChcxZW9TYTh5dkE5cU95dE1QX0xxXzhROBIXMWVvU2E4eXZBOXFPeXRNUF9McV84UTg"
+}
+====================================================================================================
+AFTER (feature/gemini-tool-retrieval): Gemini tool search
+requests in the flow: 3; request sizes (chars): [15690, 16079, 15925]
+-- user turn (request 1):
+{
+  "model": "gemini-3.6-flash",
+  "service_tier": "priority",
+  "generation_config": {
+    "tool_choice": "validated"
+  },
+  "system_instruction": "You are an AI assistant running on Android. Today's date is … (unchanged)",
+  "input": "Using ChatApp, send Alice Smith the message: See you at 10.",
+  "tools": [
+    {
+      "type": "tool_search"
+    },
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateMetadata, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getUncategorizedDeviceState, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateItem, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateItems, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_setDeviceStateItem, defer_loading: true>",
+    "<function com_example_appfunctions_agent__data__AbstractFakeAppFunctionService_fakeFunction, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_sendMessage, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_makeCall, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_fetchSendMessageDetails, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchMessages, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchContacts, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_updateChatWallpaper, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_getWellbeingDeviceState, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_getDeviceStateMetadata, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_setDeviceStateItem, defer_loading: true>",
+    "<function getCurrentLocation>",
+    "<function geocodeAddress>",
+    "<function generateImage>"
+  ]
+}
+-- tool-result turn (request 2):
+{
+  "model": "gemini-3.6-flash",
+  "service_tier": "priority",
+  "generation_config": {
+    "tool_choice": "validated"
+  },
+  "system_instruction": "You are an AI assistant running on Android. Today's date is … (unchanged)",
+  "input": [
+    {
+      "type": "function_result",
+      "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchContacts",
+      "call_id": "call_8095441046390396043",
+      "result": "[\n  {\n    \"contactDisplayName\": \"Alice Smith\",\n    \"contactType\": \"INDIVIDUAL\",\n    \"endpointValue\": \"1\",\n    \"endpointDisplayName\": \"alice@example.com\"\n  }\n]"
+    }
+  ],
+  "tools": [
+    {
+      "type": "tool_search"
+    },
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateMetadata, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getUncategorizedDeviceState, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateItem, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_getDeviceStateItems, defer_loading: true>",
+    "<function com_google_android_gms_appfunctions_BaseGmsAppFunctionService_setDeviceStateItem, defer_loading: true>",
+    "<function com_example_appfunctions_agent__data__AbstractFakeAppFunctionService_fakeFunction, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_sendMessage, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_makeCall, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_fetchSendMessageDetails, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchMessages, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchContacts, defer_loading: true>",
+    "<function com_example_chatapp_appfunctions_BaseChatAppFunctionService_updateChatWallpaper, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_getWellbeingDeviceState, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_getDeviceStateMetadata, defer_loading: true>",
+    "<function com_google_android_apps_wellbeing_appfunctions_BaseWellbeingAppFunctionService_setDeviceStateItem, defer_loading: true>",
+    "<function getCurrentLocation>",
+    "<function geocodeAddress>",
+    "<function generateImage>"
+  ],
+  "previous_interaction_id": "v1_ChdlZWtTYTZ5SUFicXN1TVlQbWQyNW9BVRIXZWVrU2E2eUlBYnFzdU1ZUG1kMjVvQVU"
+}
+====================================================================================================
+One deferred declaration in full (AFTER, request 1):
+{
+  "type": "function",
+  "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_sendMessage",
+  "description": "Send a text message with optional image attachments to an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "endpointValue": {
+        "type": "string",
+        "description": "The unique identifier for the recipient or group obtained from searchContacts."
+      },
+      "messageBody": {
+        "type": "string",
+        "description": "The text content of the message to send. Cannot be empty or blank."
+      },
+      "imageUris": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "file_reference"
+        },
+        "description": "Optional list of image URIs to attach to the message."
+      }
+    },
+    "required": [
+      "endpointValue",
+      "messageBody"
+    ]
+  },
+  "defer_loading": true
+}
