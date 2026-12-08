@@ -1,0 +1,535 @@
+Full request bodies, ChatApp task on gemini-3.6-flash with progressive tool disclosure on, captured on the
+Pixel 9 emulator (API 37) with temporary builds that log each body in parts.
+BEFORE = origin/main fa9ffe3 (discovery tools, #71). AFTER = this branch (client-side tool search with expand_app).
+Request sizes (bytes): before [3678, 5981, 5654, 5583, 5429], after [2871, 7586, 3261, 3105]
+
+====================================================================================================
+BEFORE request 1 of 5 (user turn)
+====================================================================================================
+{
+ "model": "gemini-3.6-flash",
+ "service_tier": "priority",
+ "generation_config": {
+  "tool_choice": "validated"
+ },
+ "system_instruction": "You are an AI assistant running on Android. Today's date is 2026-12-08.\nAlways reply to the user using concise, friendly, natural human language. Never respond to the user with raw JSON or structured code blocks unless explicitly asked to write code.\nWhen a user asks you to generate an image, call the generateImage tool. After generateImage completes, confirm to the user in a natural sentence (for example: \"I have generated that image for you.\").\nWhen a user asks you to generate an image and use it in an app (for example, setting a chat wallpaper or attaching an image to a note), first call generateImage, then call the target app function passing the returned imageUri.",
+ "input": "Using ChatApp, send Alice Smith the message: See you at 10.",
+ "tools": [
+  {
+   "type": "function",
+   "name": "getCurrentLocation",
+   "description": "Retrieve the current latitude and longitude coordinates of the device.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "type": "function",
+   "name": "geocodeAddress",
+   "description": "Geocode a physical address string into its latitude and longitude coordinates.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "type": "string",
+      "description": "The physical address to geocode (e.g., '1600 Amphitheatre Pkwy, Mountain View, CA')."
+     }
+    },
+    "required": [
+     "address"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "generateImage",
+   "description": "Generates an image from a text prompt and returns the remote image URI.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "The text prompt describing the image to generate (e.g., 'futuristic cityscape at sunset')."
+     },
+     "aspectRatio": {
+      "type": "string",
+      "description": "Optional aspect ratio for the image (e.g., '16:9', '1:1')."
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "expand_tool_description",
+   "description": "Returns an app's full instructions and a one-line description of each of its functions, without parameter schemas. App functions are discovered progressively: call this for each app you need, then call expand_function_declarations to load the functions you will use. Loaded functions become callable tools. Available apps:\n- Google Play services (com.google.android.gms): A tool for performing helpful actions on user's Android device.\n- AppFunction Testing Agent (com.example.appfunctions.agent): Sample Agent app for testing and debugging AppFunctions.\n- ChatApp (com.example.chatapp): Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls.\n- Digital Wellbeing (com.google.android.apps.wellbeing): Functions: getWellbeingDeviceState, getDeviceStateMetadata, setDeviceStateItem",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     }
+    },
+    "required": [
+     "package_name"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "expand_function_declarations",
+   "description": "Loads the full declarations of functions from one app so they can be called as tools. Call expand_tool_description first to get the function_ids. To use functions from several apps, call this once per app.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     },
+     "function_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The function_id values returned by expand_tool_description for this app."
+     }
+    },
+    "required": [
+     "package_name",
+     "function_ids"
+    ]
+   }
+  }
+ ]
+}
+
+====================================================================================================
+BEFORE request 2 of 5 (first tool-result turn)
+====================================================================================================
+{
+ "model": "gemini-3.6-flash",
+ "service_tier": "priority",
+ "generation_config": {
+  "tool_choice": "validated"
+ },
+ "system_instruction": "You are an AI assistant running on Android. Today's date is 2026-12-08.\nAlways reply to the user using concise, friendly, natural human language. Never respond to the user with raw JSON or structured code blocks unless explicitly asked to write code.\nWhen a user asks you to generate an image, call the generateImage tool. After generateImage completes, confirm to the user in a natural sentence (for example: \"I have generated that image for you.\").\nWhen a user asks you to generate an image and use it in an app (for example, setting a chat wallpaper or attaching an image to a note), first call generateImage, then call the target app function passing the returned imageUri.",
+ "input": [
+  {
+   "type": "function_result",
+   "name": "expand_tool_description",
+   "call_id": "call_4324787274261652578",
+   "result": "{\"package_name\":\"com.example.chatapp\",\"app_name\":\"ChatApp\",\"instructions\":\"Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls. Operational Patterns:   - Always call 'searchContacts' first to resolve contact or group names to an 'endpointValue' before calling 'send' or 'makeCall'.   - Passing a blank query string to 'searchContacts' retrieves the most recently contacted entities. Constraints:   - Message content cannot be empty or blank when calling 'send'.   - Calls and messages must use valid endpointValue identifiers returned by 'searchContacts'.   - Image attachments are supported in 'send' via a list of content URIs.\",\"functions\":[{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#sendMessage\",\"description\":\"Send a text message with optional image attachments to an individual contact or group.\"},{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#makeCall\",\"description\":\"Initiate a voice call with an individual contact or group. Required workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\"},{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#fetchSendMessageDetails\",\"description\":\"Fetch details for sending a message before execution. Required workflow: Call \\\"searchContacts\\\" first to obtain a valid endpointValue.\"},{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#searchMessages\",\"description\":\"Search for messages containing a query string, optionally filtered by a specific recipient.\"},{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#searchContacts\",\"description\":\"Search for message recipients or chat groups by name or email.\"},{\"function_id\":\"com.example.chatapp.appfunctions.BaseChatAppFunctionService#updateChatWallpaper\",\"description\":\"Updates the wallpaper image for a specific chat conversation.\"}],\"next_step\":\"Call expand_function_declarations with this package_name and the function_ids you need before calling them.\"}"
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "name": "getCurrentLocation",
+   "description": "Retrieve the current latitude and longitude coordinates of the device.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "type": "function",
+   "name": "geocodeAddress",
+   "description": "Geocode a physical address string into its latitude and longitude coordinates.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "type": "string",
+      "description": "The physical address to geocode (e.g., '1600 Amphitheatre Pkwy, Mountain View, CA')."
+     }
+    },
+    "required": [
+     "address"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "generateImage",
+   "description": "Generates an image from a text prompt and returns the remote image URI.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "The text prompt describing the image to generate (e.g., 'futuristic cityscape at sunset')."
+     },
+     "aspectRatio": {
+      "type": "string",
+      "description": "Optional aspect ratio for the image (e.g., '16:9', '1:1')."
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "expand_tool_description",
+   "description": "Returns an app's full instructions and a one-line description of each of its functions, without parameter schemas. App functions are discovered progressively: call this for each app you need, then call expand_function_declarations to load the functions you will use. Loaded functions become callable tools. Available apps:\n- Google Play services (com.google.android.gms): A tool for performing helpful actions on user's Android device.\n- AppFunction Testing Agent (com.example.appfunctions.agent): Sample Agent app for testing and debugging AppFunctions.\n- ChatApp (com.example.chatapp): Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls.\n- Digital Wellbeing (com.google.android.apps.wellbeing): Functions: getWellbeingDeviceState, getDeviceStateMetadata, setDeviceStateItem",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     }
+    },
+    "required": [
+     "package_name"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "expand_function_declarations",
+   "description": "Loads the full declarations of functions from one app so they can be called as tools. Call expand_tool_description first to get the function_ids. To use functions from several apps, call this once per app.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     },
+     "function_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The function_id values returned by expand_tool_description for this app."
+     }
+    },
+    "required": [
+     "package_name",
+     "function_ids"
+    ]
+   }
+  }
+ ],
+ "previous_interaction_id": "v1_ChduUmNZYS11UEY3QzN4ZElQLXUyYXlRWRIXblJjWWEtdVBGN0MzeGRJUC11MmF5UVk"
+}
+
+====================================================================================================
+AFTER request 1 of 4 (user turn)
+====================================================================================================
+{
+ "model": "gemini-3.6-flash",
+ "service_tier": "priority",
+ "system_instruction": "You are an AI assistant running on Android. Today's date is 2026-12-08.\nAlways reply to the user using concise, friendly, natural human language. Never respond to the user with raw JSON or structured code blocks unless explicitly asked to write code.\nWhen a user asks you to generate an image, call the generateImage tool. After generateImage completes, confirm to the user in a natural sentence (for example: \"I have generated that image for you.\").\nWhen a user asks you to generate an image and use it in an app (for example, setting a chat wallpaper or attaching an image to a note), first call generateImage, then call the target app function passing the returned imageUri.",
+ "input": "Using ChatApp, send Alice Smith the message: See you at 10.",
+ "tools": [
+  {
+   "type": "tool_search",
+   "execution": "client",
+   "name": "expand_app",
+   "description": "Returns an app's instructions and loads all of its functions, which you can then call as tools for the rest of the conversation. Call this for each app you need before calling its functions. Available apps:\n- Google Play services (com.google.android.gms): A tool for performing helpful actions on user's Android device.\n- AppFunction Testing Agent (com.example.appfunctions.agent): Sample Agent app for testing and debugging AppFunctions.\n- ChatApp (com.example.chatapp): Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls.\n- Digital Wellbeing (com.google.android.apps.wellbeing): Functions: getWellbeingDeviceState, getDeviceStateMetadata, setDeviceStateItem",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     }
+    },
+    "required": [
+     "package_name"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "getCurrentLocation",
+   "description": "Retrieve the current latitude and longitude coordinates of the device.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "type": "function",
+   "name": "geocodeAddress",
+   "description": "Geocode a physical address string into its latitude and longitude coordinates.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "type": "string",
+      "description": "The physical address to geocode (e.g., '1600 Amphitheatre Pkwy, Mountain View, CA')."
+     }
+    },
+    "required": [
+     "address"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "generateImage",
+   "description": "Generates an image from a text prompt and returns the remote image URI.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "The text prompt describing the image to generate (e.g., 'futuristic cityscape at sunset')."
+     },
+     "aspectRatio": {
+      "type": "string",
+      "description": "Optional aspect ratio for the image (e.g., '16:9', '1:1')."
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  }
+ ]
+}
+
+====================================================================================================
+AFTER request 2 of 4 (first tool-result turn)
+====================================================================================================
+{
+ "model": "gemini-3.6-flash",
+ "service_tier": "priority",
+ "system_instruction": "You are an AI assistant running on Android. Today's date is 2026-12-08.\nAlways reply to the user using concise, friendly, natural human language. Never respond to the user with raw JSON or structured code blocks unless explicitly asked to write code.\nWhen a user asks you to generate an image, call the generateImage tool. After generateImage completes, confirm to the user in a natural sentence (for example: \"I have generated that image for you.\").\nWhen a user asks you to generate an image and use it in an app (for example, setting a chat wallpaper or attaching an image to a note), first call generateImage, then call the target app function passing the returned imageUri.",
+ "input": [
+  {
+   "type": "function_result",
+   "name": "expand_app",
+   "call_id": "call_17081105899831810361",
+   "result": [
+    {
+     "type": "text",
+     "text": "{\"package_name\":\"com.example.chatapp\",\"app_name\":\"ChatApp\",\"instructions\":\"Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls. Operational Patterns:   - Always call 'searchContacts' first to resolve contact or group names to an 'endpointValue' before calling 'send' or 'makeCall'.   - Passing a blank query string to 'searchContacts' retrieves the most recently contacted entities. Constraints:   - Message content cannot be empty or blank when calling 'send'.   - Calls and messages must use valid endpointValue identifiers returned by 'searchContacts'.   - Image attachments are supported in 'send' via a list of content URIs.\"}"
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_sendMessage",
+     "description": "Send a text message with optional image attachments to an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "endpointValue": {
+        "type": "string",
+        "description": "The unique identifier for the recipient or group obtained from searchContacts."
+       },
+       "messageBody": {
+        "type": "string",
+        "description": "The text content of the message to send. Cannot be empty or blank."
+       },
+       "imageUris": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "format": "file_reference"
+        },
+        "description": "Optional list of image URIs to attach to the message."
+       }
+      },
+      "required": [
+       "endpointValue",
+       "messageBody"
+      ]
+     }
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_makeCall",
+     "description": "Initiate a voice call with an individual contact or group.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "endpointValue": {
+        "type": "string",
+        "description": "The unique identifier for the recipient or group obtained from searchContacts."
+       }
+      },
+      "required": [
+       "endpointValue"
+      ]
+     }
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_fetchSendMessageDetails",
+     "description": "Fetch details for sending a message before execution.\nRequired workflow: Call \"searchContacts\" first to obtain a valid endpointValue.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "endpointValue": {
+        "type": "string",
+        "description": "The unique identifier for the recipient or group obtained from searchContacts."
+       },
+       "messageBody": {
+        "type": "string",
+        "description": "The text content of the message to send. Cannot be empty or blank."
+       },
+       "imageUris": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "format": "file_reference"
+        },
+        "description": "Optional list of image URIs to attach to the message."
+       }
+      },
+      "required": [
+       "endpointValue",
+       "messageBody"
+      ]
+     }
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchMessages",
+     "description": "Search for messages containing a query string, optionally filtered by a specific recipient.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "The text to search for within message bodies. Cannot be empty."
+       },
+       "endpointValue": {
+        "type": "string",
+        "description": "Optional unique identifier of the contact or group to restrict the search to."
+       }
+      },
+      "required": [
+       "query"
+      ]
+     }
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_searchContacts",
+     "description": "Search for message recipients or chat groups by name or email.\nRequired workflow: Call this before \"send\" or \"makeCall\" to obtain a valid endpointValue (unique ID).",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "Search string for contact name, email, or group name. Throws [AppFunctionInvalidArgumentException] if empty."
+       },
+       "contactType": {
+        "type": "string",
+        "enums": [
+         "INDIVIDUAL",
+         "GROUP",
+         "ANY"
+        ],
+        "description": "Filter results by entity type. Accepts \"INDIVIDUAL\", \"GROUP\", or \"ANY\"."
+       }
+      },
+      "required": [
+       "query",
+       "contactType"
+      ]
+     }
+    },
+    {
+     "type": "function",
+     "name": "com_example_chatapp_appfunctions_BaseChatAppFunctionService_updateChatWallpaper",
+     "description": "Updates the wallpaper image for a specific chat conversation.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "chatId": {
+        "type": "string",
+        "description": "The unique identifier for the recipient or chat group."
+       },
+       "wallpaperUri": {
+        "type": "string",
+        "format": "file_reference",
+        "description": "The URI of the image file to set as the chat wallpaper."
+       }
+      },
+      "required": [
+       "chatId",
+       "wallpaperUri"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "type": "tool_search",
+   "execution": "client",
+   "name": "expand_app",
+   "description": "Returns an app's instructions and loads all of its functions, which you can then call as tools for the rest of the conversation. Call this for each app you need before calling its functions. Available apps:\n- Google Play services (com.google.android.gms): A tool for performing helpful actions on user's Android device.\n- AppFunction Testing Agent (com.example.appfunctions.agent): Sample Agent app for testing and debugging AppFunctions.\n- ChatApp (com.example.chatapp): Provides functions for managing chat conversations, searching contacts, sending messages, and initiating voice calls.\n- Digital Wellbeing (com.google.android.apps.wellbeing): Functions: getWellbeingDeviceState, getDeviceStateMetadata, setDeviceStateItem",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "package_name": {
+      "type": "string",
+      "description": "The package name of the app, from the list of available apps."
+     }
+    },
+    "required": [
+     "package_name"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "getCurrentLocation",
+   "description": "Retrieve the current latitude and longitude coordinates of the device.",
+   "parameters": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "type": "function",
+   "name": "geocodeAddress",
+   "description": "Geocode a physical address string into its latitude and longitude coordinates.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "type": "string",
+      "description": "The physical address to geocode (e.g., '1600 Amphitheatre Pkwy, Mountain View, CA')."
+     }
+    },
+    "required": [
+     "address"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "generateImage",
+   "description": "Generates an image from a text prompt and returns the remote image URI.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "The text prompt describing the image to generate (e.g., 'futuristic cityscape at sunset')."
+     },
+     "aspectRatio": {
+      "type": "string",
+      "description": "Optional aspect ratio for the image (e.g., '16:9', '1:1')."
+     }
+    },
+    "required": [
+     "prompt"
+    ]
+   }
+  }
+ ],
+ "previous_interaction_id": "v1_Chd3QmdZYTZmcUg5NkR5dE1QMDlIaWdRdxIXd0JnWWE2ZnFIOTZEeXRNUDA5SGlnUXc"
+}

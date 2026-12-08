@@ -1,0 +1,19 @@
+# Review round 1 (client-side tool search) — E2E results, 2026-12-08
+
+Device: Pixel_9 emulator (API 37, emulator-5554) with ChatApp. Builds: before = origin/main fa9ffe3 (discovery tools,
+#71); after = 25e9ecb (a45add8 on top only adds a unit test and KDoc). Progressive tool disclosure on unless noted.
+API load: 503 "high demand" and 30 s socket timeouts on several models between 14:20 and 14:45 UTC
+(gemini-3.1-flash-lite, gemini-flash-lite-latest, gemini-3.5-flash-lite, gemini-3-flash-preview, gemini-3.6-flash once);
+the runs that hit them are kept as `*-503-attempt*` and noted below.
+
+| AC | Result | Evidence |
+|---|---|---|
+| 1. Client tool search | PASS. Request 1 declares `{"type":"tool_search","execution":"client","name":"expand_app",…}` (catalog in the description) before getCurrentLocation, geocodeAddress, generateImage, and no `generation_config`. expand_app(com.example.chatapp) → function result `[text, 6 function items]` → searchContacts → sendMessage → reply: 4 requests, 5,865 tokens, 8.3 s. main: 5 requests (expand_tool_description, expand_function_declarations, searchContacts, sendMessage, reply), 8,992 tokens. Same flow 6× (21, 40, 44, 47, 81, 91). | 21-after-expand-app-*, 81-after-full-*, 80-before-full-*, 72-full-payload-before-after.txt, 91-after-expand-app-flow.mp4 |
+| 2. Persistence | PASS. Follow-up "Now send her another message: …" called searchContacts/sendMessage without expand_app (3 requests, 6,601 tokens); on main the same follow-up called getCurrentLocation, then generateImage twice, and failed. Setting off in that thread: all tools in full + validated, done. @ChatApp-targeted message: ChatApp functions in full + validated, done. App restart: the next message called the loaded functions directly, done (no retry). In run 40 the model used namespaced names (`com_example_chatapp:…searchContacts`); the agent resolved them and repeated them in the function results. | 22-after-followup-*, 12-before-followup-*, 23-after-*, 25-after-targeted-*, 24-after-restart-*, 40-after-switch-setup-* |
+| 3. Fallback | PASS. New thread on gemini-2.5-flash-lite: 400 "tool search is not supported for api version v1beta" → warning → resent with all tools in full + validated → searchContacts → reply. Next message: discovery tools (expand_tool_description, expand_function_declarations) → sendMessage → "I've sent …". The same 400 → resend happened on gemini-3.1-flash-lite, gemini-flash-lite-latest, gemini-3.5-flash-lite and gemini-3-flash-preview ("… for this model"), whose resent requests then got 503 or timed out. | 34-after-unsupported-first-*, 35-after-unsupported-next-*, 30-*-503-attempt*, 31-*-503-attempt*, 32-*, 33-* |
+| 4. Model switch | PASS. Tool-search thread switched to gemini-3-flash-preview: 400 → resent in full → sendMessage ran ("Message sent to: Alice Smith."); the model's final reply timed out (API load). Switched back to gemini-3.6-flash: done, 3× (43-thread1, 46, 49). Limit: switched to gemini-2.5-flash-lite, the resent request gets 400 "Multimodal function responses are not supported for this model": the thread holds the array result of expand_app, which Gemini 2.x doesn't take (like a thread with images in function results on main). | 48-after-switched-model-*, 49-*, 46-*, 43-after-switched-back-thread1-*, 45-after-switched-model-* |
+| 5. No regression | PASS. Setting off in a new thread: tools in full + validated (3 requests); targeted message: same. CI-equivalent `spotlessCheck test validateScreenshotTest`: 318 tests per flavor, 0 failures. | 50-after-disclosure-off-*, 25-after-targeted-*, 05-ci-equivalent-run.log |
+
+Usage (e2e-usage.py, from logcat): 80-before-full 5 req / 8,992 tokens; 81-after-full 4 req / 5,993 tokens;
+21-after-expand-app 4 req / 5,865 tokens / 8.3 s; 22-after-followup 3 req / 6,601 tokens / 9.7 s. (11-before-* and
+12-before-* logcat files also contain lines from a leftover capture process, so their counts are not used.)
